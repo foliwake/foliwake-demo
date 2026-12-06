@@ -97,6 +97,7 @@ function link(href, text) {
   a.href = href;
   a.textContent = text;
   if (location.pathname === href) a.setAttribute('aria-current', 'page');
+  else if (location.pathname.startsWith(`${href}/`)) a.classList.add('is-section');
   return a;
 }
 
@@ -105,7 +106,7 @@ function header(text) {
   const element = document.createElement('header');
   element.className = 'site-header';
   element.innerHTML = `<div class="site-header__inner">
-    <a class="site-brand" href="/"><span><span class="site-brand__mark">Umami</span> Kitchen</span>
+    <a class="site-brand" href="/"><span class="site-brand__name"><span class="site-brand__mark">Umami</span> Kitchen</span>
     <span class="site-brand__tag">Foliwake demo</span></a>
     <nav class="site-nav" aria-label="Site"></nav>
   </div>`;
@@ -124,10 +125,13 @@ function footer(text) {
   const element = document.createElement('footer');
   element.className = 'site-footer';
   element.innerHTML = `<div class="site-footer__inner">
-    <p></p>
-    <p><span></span> · <a href="${REPOSITORY}"></a></p>
+    <p class="site-footer__brand" aria-hidden="true"><span>Umami</span> Kitchen</p>
+    <div class="site-footer__notes">
+      <p></p>
+      <p><span></span> · <a href="${REPOSITORY}"></a></p>
+    </div>
   </div>`;
-  const [content, built] = element.querySelectorAll('p');
+  const [content, built] = element.querySelectorAll('.site-footer__notes p');
   content.textContent = text.content;
   built.querySelector('span').textContent = text.builtWith;
   built.querySelector('a').textContent = text.source;

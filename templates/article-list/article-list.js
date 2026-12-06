@@ -11,8 +11,14 @@ const TEXT = {
 
 const isImageParagraph = (el) => el?.tagName === 'P' && el.children.length === 1 && el.firstElementChild.tagName === 'IMG' && el.textContent.trim() === '';
 
+// The first article leads across the page; the others share columns.
+const SIZES = {
+  lead: '(min-width: 76rem) 42rem, (min-width: 48rem) 58vw, 100vw',
+  other: '(min-width: 76rem) 23rem, (min-width: 40rem) 45vw, 100vw',
+};
+
 // One card from a heading and the image and summary that follow it.
-function card(heading) {
+function card(heading, lead) {
   const item = document.createElement('li');
   const article = document.createElement('article');
   article.className = 'card';
@@ -22,8 +28,8 @@ function card(heading) {
     const figure = document.createElement('figure');
     figure.className = 'card__image';
     const image = next.firstElementChild;
-    image.loading = 'lazy';
-    image.sizes = '(min-width: 72rem) 22rem, (min-width: 40rem) 45vw, 100vw';
+    image.loading = lead ? 'eager' : 'lazy';
+    image.sizes = lead ? SIZES.lead : SIZES.other;
     figure.append(image);
     const after = next.nextElementSibling;
     next.remove();
@@ -48,7 +54,7 @@ function cards(container) {
   const list = document.createElement('ul');
   list.className = 'cards';
   headings[0].before(list);
-  for (const heading of headings) list.append(card(heading));
+  headings.forEach((heading, index) => list.append(card(heading, index === 0)));
 }
 
 function intro(title) {

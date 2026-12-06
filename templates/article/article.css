@@ -1,45 +1,91 @@
-/* Article pages: one readable column, a wide lead image. */
+/* Article pages: one calm reading column in Newsreader, a wide lead picture, a
+   standfirst with a drop cap and recipe sections opened by a short paprika rule. */
 
 main.article,
 html[data-template="article"] main {
-  max-width: calc(var(--measure) + 2.5rem);
-  padding-top: 2.5rem;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  font-size: 1.1875rem;
+  line-height: 1.65;
 }
 
 html[data-template="article"] main h1 {
-  margin-bottom: 1.5rem;
+  margin: 0 0 1rem;
+  font-size: clamp(2.6rem, 1.6rem + 4vw, 4.6rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
 }
 
+/* Recipe and section headings, each opened by a short rule. */
 html[data-template="article"] main h2 {
-  padding-top: 0.5rem;
+  margin-top: 3.25rem;
+  font-size: clamp(1.75rem, 1.45rem + 1.2vw, 2.3rem);
+}
+
+html[data-template="article"] main h2::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin-bottom: 1rem;
+  background: var(--accent);
 }
 
 html[data-template="article"] main h3 {
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  margin: 1.75rem 0 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  color: var(--herb);
+}
+
+/* Above the title: the way back to the list. */
+.article-back {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+}
+
+.article-back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.article-back a::before {
+  content: "";
+  width: 1.05em;
+  height: 1.05em;
+  background: var(--accent);
+  -webkit-mask: var(--icon-arrow) center / contain no-repeat;
+  mask: var(--icon-arrow) center / contain no-repeat;
+  transform: scaleX(-1);
+}
+
+.article-back a:hover {
   color: var(--accent);
 }
 
-.article-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
+/* Under the title: the reading time, closed by the ink rule. */
+.article-byline {
+  margin: 0 0 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 3px solid var(--rule);
+  font-family: var(--font-sans);
   font-size: 0.9rem;
   color: var(--muted);
-  margin-bottom: 1rem;
 }
 
-.article-meta a {
-  text-decoration: none;
-  font-weight: 600;
-}
-
+/* The lead picture runs wider than the column. */
 .article-lead,
 html[data-template="article"] main h1 + p:has(> img:only-child) {
-  margin: 0 -1.25rem 2rem;
+  margin: 0 calc(-1 * var(--gutter)) 2.25rem;
 }
 
 .article-lead img,
@@ -53,7 +99,7 @@ html[data-template="article"] main h1 + p > img:only-child {
 @media (min-width: 48rem) {
   .article-lead,
   html[data-template="article"] main h1 + p:has(> img:only-child) {
-    margin: 0 -3rem 2.5rem;
+    margin: 0 -6rem 3rem;
   }
 
   .article-lead img,
@@ -63,7 +109,62 @@ html[data-template="article"] main h1 + p > img:only-child {
   }
 }
 
+@media (min-width: 72rem) {
+  .article-lead,
+  html[data-template="article"] main h1 + p:has(> img:only-child) {
+    margin-inline: -8rem;
+  }
+}
+
+/* The standfirst: the first paragraph after the picture, with a drop cap. */
 .article-lead + p {
-  font-size: 1.2rem;
-  line-height: 1.6;
+  font-size: 1.35rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.article-lead + p::first-letter {
+  float: left;
+  margin: 0.06em 0.12em 0 0;
+  font-size: 3.6em;
+  font-weight: 500;
+  line-height: 0.82;
+  color: var(--accent);
+}
+
+/* The end of the article: the way on. */
+.article-end {
+  margin: 3.5rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 3px solid var(--rule);
+}
+
+.article-end a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  font-weight: 520;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.article-end a::after {
+  content: "";
+  width: 0.9em;
+  height: 0.9em;
+  background: var(--accent);
+  -webkit-mask: var(--icon-arrow) center / contain no-repeat;
+  mask: var(--icon-arrow) center / contain no-repeat;
+  transition: transform 200ms var(--ease-out);
+}
+
+.article-end a:hover {
+  color: var(--accent);
+}
+
+.article-end a:hover::after {
+  transform: translateX(5px);
 }

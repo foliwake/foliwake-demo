@@ -1,40 +1,68 @@
-/* features: a title and a grid of short points; the bold start of an item is its heading. */
+/* features: a title and short points, set as the magazine's colophon on a dark
+   full-width band. The bold start of an item is its heading. */
+
+.features {
+  --rule: var(--band-text);
+  position: relative;
+  margin-inline: calc(-1 * var(--gutter, 1.25rem));
+  padding: clamp(2.5rem, 6vw, 4.5rem) var(--gutter, 1.25rem);
+  background: var(--band);
+  color: var(--band-muted);
+  /* The band runs to the edges of the window without widening the page. */
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(0 -100vmax);
+  display: grid;
+  gap: 1.5rem 3rem;
+}
 
 .features [data-field="title"] {
-  margin-top: 0;
+  margin: 0;
+  color: var(--band-text);
+  font-size: clamp(2rem, 1.5rem + 2vw, 3.2rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  max-width: 12ch;
 }
 
 .features [data-field="items"] {
   list-style: none;
   padding: 0;
-  margin: 1.5rem 0 0;
+  margin: 0;
   display: grid;
-  gap: 1rem;
+  gap: 1.75rem 2.5rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  counter-reset: feature;
+  font-size: 1.05rem;
+  line-height: 1.5;
 }
 
 .features [data-field="items"] > li {
-  counter-increment: feature;
-  padding: 1.25rem 1.25rem 1.4rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  color: var(--muted);
-}
-
-.features [data-field="items"] > li::before {
-  content: counter(feature, decimal-leading-zero);
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  color: var(--accent);
-  margin-bottom: 0.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--band-line);
 }
 
 .features [data-field="items"] strong {
   display: block;
-  color: var(--text);
-  font-size: 1.05rem;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.35rem;
+  color: var(--band-text);
+  font-size: 1.3rem;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.features code {
+  background: color-mix(in srgb, var(--band-text) 12%, transparent);
+  color: var(--band-text);
+}
+
+.features a {
+  color: var(--band-text);
+}
+
+@media (min-width: 56rem) {
+  .features {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+  }
 }

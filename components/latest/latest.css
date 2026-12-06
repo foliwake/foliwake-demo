@@ -1,7 +1,10 @@
-/* latest: a title and the three newest article cards of a list. */
+/* latest: the three newest articles of a list, set like a magazine front:
+   the newest as the cover story, the next two as a column of shorter entries. */
 
 .latest [data-field="title"] {
   margin: 0;
+  border-top: 3px solid var(--rule);
+  padding-top: 0.9rem;
 }
 
 /* The list's path is for the script, not for readers. */
@@ -11,36 +14,29 @@
 
 .latest__status {
   color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
   margin: 1.5rem 0 0;
 }
 
 .latest__cards {
   list-style: none;
-  margin: 1.5rem 0 0;
+  margin: 1.75rem 0 0;
   padding: 0;
   display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 2rem;
 }
 
 .latest__card {
   position: relative;
-  height: 100%;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  transition: transform 160ms ease, box-shadow 160ms ease;
-}
-
-.latest__card:hover,
-.latest__card:focus-within {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow);
+  display: grid;
+  gap: 1rem;
 }
 
 .latest__image {
   margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
   background: var(--surface-2);
 }
 
@@ -48,19 +44,17 @@
   width: 100%;
   aspect-ratio: 3 / 2;
   object-fit: cover;
+  transition: transform 600ms var(--ease-out);
 }
 
-.latest__body {
-  padding: 1rem 1.2rem 1.3rem;
+.latest__card:hover .latest__image img {
+  transform: scale(1.04);
 }
 
 .latest__body h3 {
   margin: 0 0 0.5rem;
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  letter-spacing: normal;
-  text-transform: none;
-  color: var(--text);
+  font-size: 1.4rem;
+  line-height: 1.12;
 }
 
 .latest__body h3 a {
@@ -68,6 +62,15 @@
   text-decoration: none;
 }
 
+.latest__card:hover h3 a,
+.latest__body h3 a:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+/* The whole entry follows the title's link. */
 .latest__body h3 a::after {
   content: "";
   position: absolute;
@@ -77,7 +80,8 @@
 .latest__body p {
   margin: 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 1.02rem;
+  line-height: 1.5;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -85,13 +89,84 @@
   overflow: hidden;
 }
 
+/* The cover story. */
+.latest__cards > li:first-child .latest__body h3 {
+  font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.9rem);
+  font-weight: 520;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  margin-bottom: 0.75rem;
+}
+
+.latest__cards > li:first-child .latest__body p {
+  font-size: 1.15rem;
+  color: var(--text);
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+/* Phones: the shorter entries as a thumbnail beside the title. */
+@media (max-width: 47.99rem) {
+  .latest__cards > li:not(:first-child) {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .latest__cards > li:not(:first-child) .latest__card {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .latest__cards > li:not(:first-child) .latest__image img {
+    aspect-ratio: 1;
+  }
+
+  .latest__cards > li:not(:first-child) .latest__body h3 {
+    font-size: 1.2rem;
+  }
+
+  .latest__cards > li:not(:first-child) .latest__body p {
+    font-size: 0.95rem;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
+@media (min-width: 48rem) {
+  .latest__cards {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .latest__cards > li:first-child {
+    grid-row: span 2;
+  }
+
+  .latest__cards > li:not(:first-child) + li {
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* The cover picture fills the height the two shorter entries take. */
+  .latest__cards > li:first-child .latest__card {
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1.5rem;
+  }
+
+  .latest__cards > li:first-child .latest__image img {
+    height: 100%;
+    min-height: 22rem;
+    aspect-ratio: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .latest__card {
+  .latest__image img {
     transition: none;
   }
 
-  .latest__card:hover,
-  .latest__card:focus-within {
+  .latest__card:hover .latest__image img {
     transform: none;
   }
 }

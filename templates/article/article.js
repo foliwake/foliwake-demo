@@ -1,12 +1,13 @@
-// Article pages (Drupal articles, template "article"): the site chrome, a line
-// above the title (back to the list, reading time) and the lead image as a figure.
+// Article pages (Drupal articles, template "article"): the site chrome, a link
+// back to the list above the title, the reading time under it, the lead image as
+// a figure and a way on to the other articles at the end.
 import { addSiteChrome, labels, listPath, pageLanguage } from '../../scripts/site.js';
 
 const WORDS_PER_MINUTE = 220;
 
 const TEXT = {
-  en: { back: 'All articles', minutes: (n) => `${n} min read` },
-  es: { back: 'Todos los artículos', minutes: (n) => `${n} min de lectura` },
+  en: { back: 'All articles', more: 'More from the kitchen', minutes: (n) => `${n} min read` },
+  es: { back: 'Todos los artículos', more: 'Más de la cocina', minutes: (n) => `${n} min de lectura` },
 };
 
 function readingMinutes(main) {
@@ -14,17 +15,32 @@ function readingMinutes(main) {
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 }
 
-function articleMeta(main) {
-  const text = TEXT[pageLanguage()];
-  const meta = document.createElement('p');
-  meta.className = 'article-meta';
+function backLink() {
+  const nav = document.createElement('p');
+  nav.className = 'article-back';
   const back = document.createElement('a');
   back.href = listPath();
-  back.textContent = `← ${text.back}`;
-  const time = document.createElement('span');
-  time.textContent = text.minutes(readingMinutes(main));
-  meta.append(back, time);
-  return meta;
+  back.textContent = TEXT[pageLanguage()].back;
+  nav.append(back);
+  return nav;
+}
+
+function byline(main) {
+  const line = document.createElement('p');
+  line.className = 'article-byline';
+  line.textContent = TEXT[pageLanguage()].minutes(readingMinutes(main));
+  return line;
+}
+
+// The end of the article: the way on to the list.
+function articleEnd() {
+  const end = document.createElement('p');
+  end.className = 'article-end';
+  const link = document.createElement('a');
+  link.href = listPath();
+  link.textContent = TEXT[pageLanguage()].more;
+  end.append(link);
+  return end;
 }
 
 // The engine writes the lead image as <p><img></p> right after the title.
@@ -44,8 +60,13 @@ function enhance() {
   if (!main) return;
   main.classList.add('article');
   const title = main.querySelector('h1');
-  if (title) title.before(articleMeta(main));
-  leadImage(title);
+  const minutes = byline(main);
+  if (title) {
+    title.before(backLink());
+    leadImage(title);
+    title.after(minutes);
+  }
+  main.append(articleEnd());
   document.title = `${document.title} · ${labels().articles}`;
 }
 
