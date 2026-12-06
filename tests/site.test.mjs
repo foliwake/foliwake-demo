@@ -19,3 +19,14 @@ test('every vendored script has its license next to it', () => {
     assert.ok(existsSync(path.join(VENDOR, license)), `scripts/vendor/${script}: add its license as ${license}`);
   }
 });
+
+// Fonts committed in styles/fonts/ keep their license next to them: styles/fonts/<name>.woff2 and
+// styles/fonts/<name>.LICENSE.txt.
+test('every self-hosted font has its license next to it', () => {
+  const FONTS = path.join(ROOT, 'styles', 'fonts');
+  const fonts = existsSync(FONTS) ? readdirSync(FONTS).filter((name) => name.endsWith('.woff2')) : [];
+  for (const font of fonts) {
+    const license = font.replace(/\.woff2$/, '.LICENSE.txt');
+    assert.ok(existsSync(path.join(FONTS, license)), `styles/fonts/${font}: add its license as ${license}`);
+  }
+});

@@ -11,6 +11,7 @@ components/<name>/     blocks: latest (newest articles, block-kit) and features
 scripts/site.js        the header, footer and light/dark switch every template adds
 scripts/components.js  the block loader (from create-foliwake)
 styles/styles.css      styles of every page: colours, type, header and footer
+styles/fonts/          self-hosted fonts (Newsreader, Schibsted Grotesk; SIL OFL 1.1, licence next to each)
 site.yaml              site settings for the engine (no default dialect: each page names its own)
 content/               the home page (published from this repository with `foliwake preview`)
 dev-content/           local pages shaped like the Drupal pages, for `npm run dev:articles` (not published)

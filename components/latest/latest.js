@@ -62,9 +62,12 @@ function listPathOf(value) {
   return path;
 }
 
-const card = (item) => html`<li><article class="latest__card">
+// The first article is the cover story (wide); the others are shorter entries.
+const SIZES = ['(min-width: 76rem) 45rem, (min-width: 48rem) 60vw, 100vw', '(min-width: 48rem) 28rem, 7rem'];
+
+const card = (item, index) => html`<li><article class="latest__card">
   ${item.image ? html`<figure class="latest__image"><img src=${item.image} srcset=${item.srcset ?? nothing}
-    sizes="(min-width: 72rem) 22rem, (min-width: 40rem) 30vw, 100vw" alt=${item.alt} loading="lazy"></figure>` : nothing}
+    sizes=${SIZES[index === 0 ? 0 : 1]} alt=${item.alt} loading="lazy"></figure>` : nothing}
   <div class="latest__body"><h3><a href=${item.href}>${item.title}</a></h3>
   ${item.summary ? html`<p>${item.summary}</p>` : nothing}</div>
 </article></li>`;
