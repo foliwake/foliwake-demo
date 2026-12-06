@@ -4,8 +4,7 @@
     {
       "id": "demo",
       "code": {
-        "root": ".",
-        "repository": null
+        "root": "."
       },
       "sources": [
         {

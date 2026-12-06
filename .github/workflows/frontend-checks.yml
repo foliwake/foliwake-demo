@@ -23,6 +23,6 @@ jobs:
         with:
           node-version: '22'
       - name: Site code (the platform's own checks)
-        run: npx -y @foliwake/site-check@0.8.0 . --format github
+        run: npx -y @foliwake/site-check@0.12.1 . --format github
       - name: Tests (vendored scripts, workflow guards)
         run: node --test "tests/*.test.mjs"

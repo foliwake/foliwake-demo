@@ -3,7 +3,7 @@
 The frontend of the public Foliwake demo site. Its articles are the sample content of Drupal's
 Umami demo profile (English and Spanish), read by Foliwake's Drupal source; this repository holds
 only the design: page templates, blocks and styles on HTML contract 2. Created with
-`create-foliwake` 0.8.0 (template `minimal`).
+`create-foliwake` 0.8.0 (template `minimal`); its generic files follow `create-foliwake` 0.12.1.
 
 ```text
 templates/<name>/      page templates: home (the home page), article and article-list (Drupal pages)
@@ -11,11 +11,11 @@ components/<name>/     blocks: latest (newest articles, block-kit) and features
 scripts/site.js        the header, footer and light/dark switch every template adds
 scripts/components.js  the block loader (from create-foliwake)
 styles/styles.css      styles of every page: colours, type, header and footer
-site.yaml              site settings for the engine
+site.yaml              site settings for the engine (no default dialect: each page names its own)
 content/               the home page (published from this repository with `foliwake preview`)
 dev-content/           local pages shaped like the Drupal pages, for `npm run dev:articles` (not published)
 tests/                 quick checks of the vendored scripts and workflows (node --test "tests/*.test.mjs")
-foliwake.config.json   local configuration for the Foliwake CLI (`foliwake dev`): the code and the content
+foliwake.config.json   the project for `foliwake dev` and `page check`: the code and content/, nothing else
 .github/               checks, branch previews and production
 ```
 
@@ -50,7 +50,9 @@ node --test "tests/*.test.mjs"
 
 ### With the Foliwake CLI
 
-The Foliwake CLI is not public yet. Where you have it, it adds a local preview and the page checks:
+Install the Foliwake CLI: `npm i -g foliwake` (Node.js 22.22 or later). It has the local preview and the server
+commands (sign-in, sites, code, branches, keys). The local preview runs the Foliwake engine in a container, so it
+needs Docker:
 
 ```bash
 foliwake dev --watch
@@ -58,7 +60,7 @@ foliwake dev --watch
 
 Open http://127.0.0.1:3000/ (`npm run dev`: the home page; `npm run dev:articles`: the sample article pages). Edit a page in `content/`, a block or a stylesheet and save: the browser reloads. `dev` uses only local files; no server, store or account is needed. Every block and its examples are on http://127.0.0.1:3000/_dev/blocks: each example rendered with your CSS and JavaScript, its HTML and its problems. Authors see the same examples as a block catalog at `/_foliwake/blocks` on the preview.
 
-`foliwake page check` checks every page and block example too. In a folder linked to a site (`.foliwake/connection.json`) it checks the site's pages on the server; `foliwake page check --config foliwake.config.json [--content dev-content]` checks the local files.
+`foliwake page check` checks every page and block example too. Run it in this folder: the CLI finds `foliwake.config.json` here by itself (`foliwake page check --content dev-content` checks the sample article pages). The file names only the code and `content/`, so it needs no `foliwake config trust`; a file that names storage, credentials or remote addresses does (it decides where credentials are sent).
 
 ### Add a block
 
@@ -76,7 +78,7 @@ Open http://127.0.0.1:3000/ (`npm run dev`: the home page; `npm run dev:articles
 
    Field types: `heading`, `text`, `list`, `choices`, `quote`, `image`.
 2. Add `components/<name>/<name>.css` (and `<name>.js` if it needs JavaScript: its default export is `init(root, host, meta)`, best made with block-kit: `import { defineBlock, html } from '@foliwake/block-kit'` and `defineBlock('<name>', (fields, ctx) => …)`; the page maps that import to the kit of the code release, so nothing is installed. `jsconfig.json` gives your editor the kit's types (`.foliwake/types/foliwake.d.ts`, from `@foliwake/block-kit`, written by create) and, with the Foliwake CLI, of your blocks (`foliwake dev` writes them to `.foliwake/types/blocks/`)). With the Foliwake CLI, `foliwake blocks new <name> --js --example` writes all the files.
-3. Use it in a page:
+3. Use it in a page (a page with blocks names its dialect in its front matter: `authoring: blocks-v3`):
 
    ```md
    :::tip
@@ -102,7 +104,7 @@ git add -A && git commit -m "Describe the change"
 
 With the repository connected to your site (below):
 
-- **Push a branch** → the branch preview `https://<branch>--<site>.<branch host domain>/` shows the site's pages with that branch's code. Deleting the branch removes its preview.
+- **Push a branch** → the branch preview `https://<branch>--<site>--<org>.<branch host domain>/` shows the site's pages with that branch's code. Deleting the branch removes its preview.
 - **Merge into `main`** → the checks run, the server prepares a code release from exactly that commit and rebuilds every page with it in the site's **preview**. Live does not change.
 - **Release** → review the preview, then release it in the Foliwake admin: *Frontend → New code → Release*. A rollback is in the same place (or `foliwake release rollback`, by an admin of the site).
 
@@ -111,8 +113,8 @@ With the repository connected to your site (below):
 The workflows in `.github/workflows/` do nothing until the repository is connected. The "Frontend checks" workflow runs on every push and pull request from the start; it needs no secrets.
 
 1. Push this repository to GitHub.
-2. In the Foliwake admin, connect the repository to your site (or ask the operator of your Foliwake server to): it needs the clone URL (a private repository also needs a read token stored on the server) and gives you the **site id** — this project was created for the site id `demo`.
-3. Create a CI key of the site: `foliwake account keys create --site <site id> --server <server address>`. It can deploy code and update branch previews of this one site; it cannot publish pages or roll back.
+2. Link this folder to your site: `foliwake connect` (or `foliwake site create <id> --repository <clone URL>`, by an admin of your organisation). The server fetches the commits CI names from the repository over HTTPS: a public one needs nothing more; a private one needs a read token stored on the server, `foliwake credential set <SITE>__CODE_TOKEN --from-stdin`. This gives you the **site id** — this project is the site `demo`.
+3. Create a CI key of the site: `foliwake account keys create --site <site id> --label <pipeline> --server <server address>` (the label says where the key is used, e.g. `github-actions`). It can deploy code and update branch previews of this one site; it cannot publish pages or roll back.
 4. In the GitHub repository settings:
    - **Environments**: `branch-previews` and `production` (deployment branches: `main` only), each with the secret `FOLIWAKE_TOKEN` = the CI key.
    - **Variables**: `FOLIWAKE_SERVER` = the server's address (e.g. `https://foliwake.example.com`); `FOLIWAKE_SITE_ID` = the site id; `BRANCH_PREVIEWS_ENABLED` = `true` to turn on branch previews; `FRONTEND_PRODUCTION_DEPLOY_ENABLED` = `true` to turn on main → preview → live (with the site setting `codeRelease: auto`, the default, a merge to main is released when every page builds without problems; with `manual` it waits for Release in the admin); optionally `FOLIWAKE_PREVIEW_URL` and `FOLIWAKE_PRODUCTION_URL` (shown as links in GitHub).
@@ -125,10 +127,10 @@ Each variable switches on one workflow, so you can enable branch previews first 
 The workflows run the open Foliwake CLI with `npx @foliwake/cli@<version>`, outside the checkout (so only `FOLIWAKE_SERVER` picks the server). The version is the exact one in the `foliwake.cli` field of `package.json`, set by create to its own release:
 
 ```json
-"foliwake": { "cli": "0.8.0" }
+"foliwake": { "cli": "0.12.1" }
 ```
 
-Update it there; the workflows refuse anything but an exact version (`1.2.3`, no range). It is deliberately not a `devDependency`: `npm run` puts `node_modules/.bin` first on PATH, and an installed `@foliwake/cli` (server commands only, no local preview) would replace your own `foliwake` in `npm run dev` and `npm run check:pages`. On your machine, install a CLI globally instead: `npm i -g @foliwake/cli` for the server commands (`foliwake account keys create`, `branch update`, …), or the Foliwake CLI described in "Develop" for the local preview and page checks.
+Update it there; the workflows refuse anything but an exact version (`1.2.3`, no range). It is deliberately not a `devDependency`: the project needs no `npm install` (only Storybook adds packages), and `npm run dev` and `npm run check:pages` use your own `foliwake`. On your machine, install the CLI globally instead: `npm i -g foliwake` (see "Develop").
 
 To let [Renovate](https://docs.renovatebot.com/) bump the field, add a custom manager to `renovate.json`:
 
